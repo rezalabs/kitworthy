@@ -1,6 +1,6 @@
 {
   "name": "kitworthy",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Check that your keyboard, mouse, touchscreen, screen, camera, microphone, speakers and controller work, in the browser.",
   "private": true,
   "type": "module",

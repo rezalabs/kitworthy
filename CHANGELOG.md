@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-30
+
 ### Fixed
 
 - Limit the report headline and text export to the selected checklist, with earlier results shown separately
