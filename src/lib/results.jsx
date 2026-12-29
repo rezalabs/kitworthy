@@ -17,10 +17,15 @@ export function ResultsProvider({ children }) {
 
     const value = useMemo(() => {
         const planIds = PLANS[data.plan].ids;
+        const tested = planIds.filter(id => ['ok', 'issue'].includes(data.devices[id]?.verdict)).length;
+        const skipped = planIds.filter(id => data.devices[id]?.verdict === 'skip').length;
+        const answered = planIds.filter(id => data.devices[id]?.verdict).length;
         return {
             ...data,
             planIds,
-            done: planIds.filter(id => data.devices[id]?.verdict).length,
+            tested,
+            skipped,
+            answered,
             setPlan: plan => update(() => ({ plan })),
             setLabel: label => update(() => ({ label })),
             setDevice: (id, result) => update(d => ({ devices: { ...d.devices, [id]: { ...d.devices[id], ...result } } })),

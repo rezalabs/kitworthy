@@ -8,9 +8,14 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export default function Overview() {
     usePageMeta();
-    const { plan, setPlan, planIds, devices, done } = useResults();
+    const { plan, setPlan, planIds, devices, tested, skipped, answered } = useResults();
     const next = planIds.find(id => !devices[id]?.verdict);
+    const skippedIds = planIds.filter(id => devices[id]?.verdict === 'skip');
     const minutes = planIds.filter(id => !devices[id]?.verdict).reduce((t, id) => t + deviceById[id].minutes, 0);
+    const resume = next ?? skippedIds[0];
+    const action = next ? (answered ? `Carry on: ${deviceById[next].name}` : 'Start checking')
+        : skippedIds.length ? `Resume skipped: ${deviceById[skippedIds[0]].name}` : 'See your report';
+    const progress = `${tested} tested${skipped ? ` · ${skipped} skipped` : ''}${next ? `, about ${minutes} min left` : ''}`;
 
     return (
         <>
@@ -21,9 +26,10 @@ export default function Overview() {
                             <h1 className="max-w-[17ch] text-4xl sm:text-5xl">Find out what works and what doesn’t</h1>
                             <p className="mt-3 max-w-prose text-lg">Press a key or click. The desk below shows what your computer hears.</p>
                         </div>
-                        <Link to={next ? `/${next}` : '/report'} className="btn-main">
-                            {!next ? 'See your report' : done ? `Carry on: ${deviceById[next].name}` : 'Start checking'}
-                        </Link>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Link to={resume ? `/${resume}` : '/report'} className="btn-main">{action}</Link>
+                            {!next && skippedIds.length > 0 && <Link to="/report" className="btn-plain">See your report</Link>}
+                        </div>
                     </div>
                     <div className="mt-6 pb-4"><DeskScene /></div>
                 </div>
@@ -35,7 +41,7 @@ export default function Overview() {
                         <h2 className="mb-3 text-2xl">What are you checking?</h2>
                         <Choice label="What are you checking?" value={plan} onChange={setPlan} options={Object.entries(PLANS).map(([id, p]) => ({ id, label: p.name }))} />
                     </div>
-                    <p className="num text-soft">{next ? `${done} of ${planIds.length} answered, about ${minutes} min left` : 'All answered'}</p>
+                    <p className="num text-soft">{progress}</p>
                 </div>
                 <ul className="mt-6 border-t border-line">
                     {planIds.map(id => {

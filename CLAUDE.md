@@ -9,6 +9,7 @@ Commands: `npm run dev`, `npm test`, `npm run build`, `npm run preview`.
 - `src/lib/devices.js`: the list of tests, the plans (used laptop, before a call...), and the by-hand checklist. Start here to add a device, then add its page to `PAGES` in `App.jsx` and a drawing to `DeskScene.jsx`.
 - `src/lib/measure.js`: all measuring maths, free of React and the DOM. Tested.
 - `src/lib/results.jsx`: verdicts and notes, saved in localStorage under `kitworthy-report`.
+- `src/lib/reportSummary.js` and `src/lib/reportText.js`: report sections, counts, headline and plain-text export for the selected plan.
 - `src/components/TestPage.jsx`: the frame of every test. Pass `findings` ([label, value] pairs for the report) and `concern` (a fault the test noticed).
 - `src/lib/pages.js`: the site address, and the title and description of every page. A new page needs an entry here, because the build writes one HTML file per entry.
 - `src/hooks/useMediaStream.js`: the only place that opens a camera or microphone.

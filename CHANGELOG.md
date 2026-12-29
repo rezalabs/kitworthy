@@ -6,7 +6,10 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- Limit the report headline and text export to the selected checklist, with earlier results shown separately
+- Show tested and skipped counts and offer to resume skipped checks
 - Ignore the Escape shortcut in switch-wear detection and require repeated chatter before warning
+- Save a test note as it is typed before a verdict is chosen
 
 ## [1.0.0] - 2026-12-29
 

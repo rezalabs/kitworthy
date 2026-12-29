@@ -12,7 +12,7 @@ import { Message } from './ui';
  * something the test noticed by itself.
  */
 export default function TestPage({ id, title, intro, findings = [], concern, children }) {
-    const { devices, setDevice, clearDevice, nextAfter, planIds, done } = useResults();
+    const { devices, setDevice, clearDevice, nextAfter, tested, skipped } = useResults();
     const navigate = useNavigate();
     const saved = devices[id];
     const [note, setNote] = useState(saved?.note ?? '');
@@ -47,7 +47,8 @@ export default function TestPage({ id, title, intro, findings = [], concern, chi
                         <label className="block max-w-xl">
                             <span className="mb-1 block text-sm text-soft">Note for the report (optional)</span>
                             <input className="field" value={note} maxLength={200} placeholder={saved?.verdict === 'issue' ? 'What is wrong with it?' : ''}
-                                onChange={e => setNote(e.target.value)} onBlur={() => saved?.verdict && setDevice(id, { note: note.trim() })} />
+                                onChange={e => { setNote(e.target.value); setDevice(id, { note: e.target.value }); }}
+                                onBlur={() => { const trimmed = note.trim(); setNote(trimmed); setDevice(id, { note: trimmed }); }} />
                         </label>
                         <div className="flex flex-wrap gap-2">
                             <button type="button" className="btn-main" onClick={() => judge('ok')}>It works</button>
@@ -58,7 +59,7 @@ export default function TestPage({ id, title, intro, findings = [], concern, chi
                         </div>
                     </div>
                     <div className="space-y-3 sm:text-right">
-                        <p className="num text-soft">{done} of {planIds.length} tests answered</p>
+                        <p className="num text-soft">{tested} tested{skipped ? ` · ${skipped} skipped` : ''}</p>
                         <Link to={next ? `/${next}` : '/report'} className={saved?.verdict ? 'btn-main' : 'btn-plain'}>
                             {next ? `Next: ${deviceById[next].name}` : 'See your report'}
                         </Link>
