@@ -1,0 +1,61 @@
+{
+  "name": "kitworthy",
+  "version": "1.0.0",
+  "description": "Check that your keyboard, mouse, touchscreen, screen, camera, microphone, speakers and controller work, in the browser.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "lucide-react": "^0.344.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/react": "^16.3.2",
+    "@vitejs/plugin-react": "^5.2.0",
+    "autoprefixer": "^10.4.18",
+    "jsdom": "^27.4.0",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1",
+    "vite": "^7.3.8",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "glob": "^15.0.19"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "license": "MIT",
+  "homepage": "https://rezalabs.github.io/kitworthy/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rezalabs/kitworthy.git"
+  },
+  "keywords": [
+    "hardware",
+    "diagnostics",
+    "device-testing",
+    "keyboard",
+    "mouse",
+    "touchscreen",
+    "camera",
+    "microphone",
+    "speakers",
+    "gamepad",
+    "pwa"
+  ],
+  "author": {
+    "name": "RezaLabs",
+    "url": "https://rezalabs.com"
+  }
+}

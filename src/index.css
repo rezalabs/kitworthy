@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Pink is the desk mat every test sits on. Blue means "live": something is being pressed or measured. */
+:root {
+    color-scheme: light;
+    --shell: 255 255 255;
+    --panel: 246 242 246;
+    --mat: 246 184 178;
+    --mat-deep: 232 146 142;
+    --ink: 38 22 48;
+    --soft: 98 80 108;
+    --line: 218 208 220;
+    --live: 43 63 224;
+    --on-live: 255 255 255;
+    --key-on: 92 116 255;
+    --works: 8 112 78;
+    --problem: 184 32 28;
+}
+:root.dark {
+    color-scheme: dark;
+    --shell: 27 18 33;
+    --panel: 40 28 48;
+    --mat: 112 52 74;
+    --mat-deep: 80 34 54;
+    --ink: 246 236 244;
+    --soft: 196 176 200;
+    --line: 76 58 86;
+    --live: 154 168 255;
+    --on-live: 22 16 44;
+    --key-on: 43 63 224;
+    --works: 108 218 170;
+    --problem: 255 146 134;
+}
+
+@layer base {
+    body { @apply bg-shell text-ink font-sans antialiased; font-size: 1rem; line-height: 1.55; overflow-x: clip; }
+    h1 { font-stretch: 125%; font-weight: 750; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+    h2 { font-stretch: 112%; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+    :focus-visible { outline: 3px solid rgb(var(--live)); outline-offset: 3px; border-radius: 4px; }
+    button, select, input, textarea { font: inherit; color: inherit; }
+    input[type='range'], input[type='checkbox'], input[type='radio'] { accent-color: rgb(var(--live)); }
+}
+
+@layer components {
+    .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-50; }
+    .btn-main { @apply btn bg-ink text-shell hover:bg-ink/85; }
+    .btn-plain { @apply btn border border-ink/40 bg-transparent hover:border-ink hover:bg-ink/5; }
+    .field { @apply min-h-11 w-full rounded-md border border-soft/60 bg-shell px-3; }
+    .link { @apply font-semibold underline decoration-mat-deep decoration-2 underline-offset-4 hover:decoration-ink; }
+    .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-8; }
+    .num { font-variant-numeric: tabular-nums; }
+}
+
+.sticker { animation: stick 0.28s cubic-bezier(0.3, 1.5, 0.6, 1); }
+@keyframes stick { from { transform: scale(1.7); opacity: 0; } }
+@keyframes sweep { from { transform: translateX(0); } to { transform: translateX(calc(100vw - 12rem)); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .sticker { animation: none; }
+    * { transition: none !important; }
+}
+@media print {
+    :root, :root.dark { color-scheme: light; --shell: 255 255 255; --panel: 255 255 255; --ink: 0 0 0; --soft: 60 60 60; --line: 180 180 180; --works: 8 112 78; --problem: 184 32 28; }
+    .no-print { display: none !important; }
+}
