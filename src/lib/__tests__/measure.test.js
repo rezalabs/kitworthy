@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPressTracker, loudness, median, nearestRate, offsetFromBeat, pollingRate, refreshRate } from '../measure';
+import { chatterKeys, createPressTracker, loudness, median, nearestRate, offsetFromBeat, pollingRate, refreshRate } from '../measure';
 
 describe('createPressTracker', () => {
     it('counts a held key once', () => {
@@ -29,6 +29,11 @@ describe('createPressTracker', () => {
         t.up('PrintScreen', 5);
         expect(t.snapshot().tested.has('PrintScreen')).toBe(true);
     });
+    it('does not flag exempt keys such as the Escape shortcut', () => {
+        const t = createPressTracker({ chatterExempt: ['Escape'] });
+        t.down('Escape', 0); t.up('Escape', 80); t.down('Escape', 90);
+        expect(t.snapshot().chatter.size).toBe(0);
+    });
 });
 
 describe('timing', () => {
@@ -49,6 +54,16 @@ describe('timing', () => {
     it('finds the middle value', () => {
         expect(median([3, 1, 2])).toBe(2);
         expect(median([])).toBe(null);
+    });
+});
+
+describe('chatter evidence', () => {
+    it('needs repeated events before reporting a key', () => {
+        const t = createPressTracker();
+        t.down('KeyA', 0); t.up('KeyA', 80); t.down('KeyA', 90);
+        expect(chatterKeys(t.snapshot())).toEqual([]);
+        t.up('KeyA', 200); t.down('KeyA', 210);
+        expect(chatterKeys(t.snapshot())).toEqual(['KeyA']);
     });
 });
 

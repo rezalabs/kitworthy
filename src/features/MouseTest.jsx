@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import TestPage from '../components/TestPage';
 import { Choice, Mat, Message, Reading, Readings } from '../components/ui';
-import { createPressTracker, median, nearestRate, pollingRate } from '../lib/measure';
+import { chatterKeys, createPressTracker, median, nearestRate, pollingRate } from '../lib/measure';
 import { useTestTimer } from '../hooks/useTestTimer';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
@@ -13,7 +13,7 @@ export default function MouseTest() {
     const [found, setFound] = useState({});
     const learn = useCallback(patch => setFound(f => ({ ...f, ...patch })), []);
 
-    const concern = found.chatter ? `The ${found.chatter} button clicked twice from one press. That is the usual sign of a worn switch.`
+    const concern = found.chatter ? `The ${found.chatter} button keeps clicking twice from one press. That is a usual sign of a worn switch.`
         : found.bounce >= 3 ? `The wheel jumped backwards ${found.bounce} times while turning. Dust in the wheel often causes this. Try blowing it out.` : null;
 
     return (
@@ -95,7 +95,8 @@ function Check({ learn }) {
         return () => { sized.disconnect(); on.forEach(([t, ...a]) => t.removeEventListener(...a)); };
     }, []);
 
-    const chattering = [...snap.chatter.keys()].map(b => BUTTONS[b]?.toLowerCase());
+    const repeated = chatterKeys(snap);
+    const chattering = repeated.map(b => BUTTONS[b]?.toLowerCase()).filter(Boolean);
     useEffect(() => {
         const buttons = [...snap.tested].sort().map(b => BUTTONS[b] ?? `Button ${b + 1}`).join(', ');
         learn({
@@ -140,7 +141,7 @@ function Check({ learn }) {
                         <Reading label="Wheel, up and down" value={`${wheel.up} and ${wheel.down}`} />
                         <Reading label="Wheel jumps back" value={wheel.bounce} tone={wheel.bounce >= 3 ? 'problem' : undefined} />
                         <Reading label="Double clicks" value={doubles} />
-                        <Reading label="One press, two clicks" value={[...snap.chatter.values()].reduce((a, b) => a + b, 0)} tone={snap.chatter.size ? 'problem' : undefined} note="Click slowly 20 times to be sure" />
+                        <Reading label="One press, two clicks" value={[...snap.chatter.values()].reduce((a, b) => a + b, 0)} tone={repeated.length ? 'problem' : undefined} note="Click slowly 20 times to be sure" />
                     </Readings>
                 </div>
                 <button type="button" className="btn-plain" onClick={clear}>Start again</button>

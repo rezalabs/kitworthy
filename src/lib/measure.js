@@ -5,8 +5,9 @@
  * one press reaches the computer as two, a few milliseconds apart, which is far
  * faster than a finger can let go and press again.
  */
-export function createPressTracker({ chatterMs = 40 } = {}) {
+export function createPressTracker({ chatterMs = 40, chatterExempt = [] } = {}) {
     let state;
+    const exempt = new Set(chatterExempt);
     const reset = () => {
         state = { presses: 0, tested: new Set(), held: new Map(), releasedAt: new Map(), pressedAt: new Map(), chatter: new Map(), maxHeld: 0, fastest: null };
     };
@@ -17,7 +18,8 @@ export function createPressTracker({ chatterMs = 40 } = {}) {
             if (state.held.has(id)) return false;
             const released = state.releasedAt.get(id);
             const pressed = state.pressedAt.get(id);
-            if (released !== undefined && time - released < chatterMs) {
+            const chattering = !exempt.has(id) && released !== undefined && time - released < chatterMs;
+            if (chattering) {
                 state.chatter.set(id, (state.chatter.get(id) ?? 0) + 1);
             } else if (pressed !== undefined && time - pressed < 500) {
                 state.fastest = Math.min(state.fastest ?? Infinity, Math.round(time - pressed));
@@ -54,6 +56,9 @@ export function createPressTracker({ chatterMs = 40 } = {}) {
         }),
     };
 }
+
+/** Keys with chatter seen at least `min` times, so one noisy sample does not claim a worn switch. */
+export const chatterKeys = (snapshot, min = 2) => [...snapshot.chatter.entries()].filter(([, count]) => count >= min).map(([id]) => id);
 
 const RATES = [60, 90, 125, 250, 500, 1000, 2000, 4000, 8000];
 

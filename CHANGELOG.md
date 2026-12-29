@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Ignore the Escape shortcut in switch-wear detection and require repeated chatter before warning
+
 ## [1.0.0] - 2026-12-29
 
 ### Added

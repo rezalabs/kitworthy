@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TestPage from '../components/TestPage';
 import { Mat, Message, Reading, Readings } from '../components/ui';
 import { LAYOUTS } from '../lib/keyboardLayouts';
-import { createPressTracker } from '../lib/measure';
+import { chatterKeys, createPressTracker } from '../lib/measure';
 import { isMac } from '../lib/system';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
@@ -16,7 +16,7 @@ const listed = codes => {
 
 export default function KeyboardTest() {
     const tracker = useRef(null);
-    tracker.current ??= createPressTracker();
+    tracker.current ??= createPressTracker({ chatterExempt: ['Escape'] });
     const [snap, setSnap] = useState(() => tracker.current.snapshot());
     const [last, setLast] = useState(null);
     const [listening, setListening] = useState(true);
@@ -44,11 +44,13 @@ export default function KeyboardTest() {
             if (!(e.ctrlKey || e.metaKey || e.altKey) || ['Alt', 'Control', 'Meta'].includes(e.key)) e.preventDefault();
             if (e.repeat) return;
             if (e.code === 'Escape') {
-                if (e.timeStamp - lastEscape.current < 500 && e.timeStamp - lastEscape.current > 60) {
+                const gap = e.timeStamp - lastEscape.current;
+                lastEscape.current = e.timeStamp;
+                if (gap < 500 && gap > 60) {
                     setListening(false);
                     tracker.current.releaseAll();
+                    return;
                 }
-                lastEscape.current = e.timeStamp;
             }
             tracker.current.down(e.code, e.timeStamp);
             setLast({ key: e.key === ' ' ? 'Space' : e.key, code: e.code });
@@ -88,9 +90,9 @@ export default function KeyboardTest() {
         };
     }, [layout, snap.tested]);
 
-    const chatter = [...snap.chatter.keys()];
+    const chatter = chatterKeys(snap);
     const concern = stuck ? `${nameOf(stuck)} has been down for a while. If you are not holding it, it is stuck.`
-        : chatter.length ? `Typed twice from one press: ${listed(chatter)}. The gap was under 40 ms, too quick for a finger. Cleaning the switch sometimes fixes it, otherwise the switch is wearing out.` : null;
+        : chatter.length ? `Repeatedly typed twice from one press: ${listed(chatter)}. The gap was under 40 ms, too quick for a finger. Cleaning the switch sometimes fixes it, otherwise the switch is wearing out.` : null;
 
     return (
         <TestPage id="keyboard" title="Test your keyboard" intro="Press every key once. A key that turns blue was heard. A key that never changes colour was not." concern={concern}
@@ -126,7 +128,7 @@ export default function KeyboardTest() {
             <Readings>
                 <Reading label="Keys heard" value={`${tested} of ${layout.codes.length}`} tone={missing.length ? undefined : 'works'} />
                 <Reading label="Most keys held at once" value={snap.maxHeld || null} note={snap.maxHeld >= 6 ? 'Good for games' : 'Hold several to find the limit'} />
-                <Reading label="Keys that typed twice" value={chatter.length} tone={chatter.length ? 'problem' : undefined} note="From a single press" />
+                <Reading label="Keys that typed twice" value={chatter.length} tone={chatter.length ? 'problem' : undefined} note="Repeated, from a single press" />
                 <Reading label="Fastest double press" value={snap.fastest} unit="ms" />
             </Readings>
 
